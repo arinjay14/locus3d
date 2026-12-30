@@ -53,6 +53,8 @@ export class BodyView {
     const anchor = (i, p, exact, n) => this.anchors.push({ i, p: p.clone(), exact, n, title: injuryTitle(i), col: injuryColour(i) }), sideV = {};
     for (const i of list) {
       const col = injuryColour(i), red = new THREE.Color(col), at = []; let exact = true;
+      // a broken bone of a pair, and the papers do not say which side: both are coloured, and the number stands between them
+      if (!i.parts.length) for (const q of i.sites || []) if (!q.side && this.parts[`left ${q.region}`] && this.parts[`right ${q.region}`]) { const L = ['left', 'right'].map(d => this.breakBone(`${d} ${q.region}`, i, col)); at.push(L[0].p.clone().add(L[1].p).multiplyScalar(.5)); exact = false; }
       for (const q of i.parts) {
         if (/ lung$/.test(q.part) && !/lobe/.test(q.part) && /thorax/.test(i.kind)) { const s = q.part.split(' ')[0], S = s === 'left' ? 1 : -1, names = this.lobes(q.part), hil = V3(S * .035, this.parts[names[0]].min.y * .5 + this.parts[names[0]].max.y * .5 - .035, this.parts[names[0]].c.z - .01); const vol = sideV[s] ||= names.reduce((a, n) => a + volume(this.parts[n].geo), 0);
           if (/pneumo/.test(i.kind)) { for (const n of names) { const p = this.own(n), f = i.percent ? Math.cbrt(1 - Math.min(.95, i.percent / 100)) : 1; p.mesh.scale.setScalar(f); p.mesh.position.copy(hil).multiplyScalar(1 - f); this.colour(p, () => [.35, red]); const gh = new THREE.Mesh(p.geo, new THREE.MeshStandardMaterial({ color: 0x5aa0d8, transparent: true, opacity: .34, depthWrite: false, roughness: .4, clippingPlanes: [this.plane] })); gh.renderOrder = 4; this.marks.add(gh); } at.push(V3(S * .105, this.parts[names[0]].c.y + .02, this.parts[names[0]].c.z + .05)); exact = !!i.percent; }
