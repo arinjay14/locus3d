@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ysRZfogXlxawiIWfKBuUvk70uo71lbSjpW3k4AQhWl8=' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locus 3D</title>
+<meta name="description" content="Reads FIR, post-mortem and crash investigation papers and builds a labelled 3D recreation, with the source of every fact.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 58 58' fill='none'%3E%3Crect x='-5' y='-5' width='58' height='58' rx='12' fill='%2317212b'/%3E%3Cpath d='M21.78 25.06Q27.23 35.01 29.77 47.40L46.12 47.40Q39.38 31.67 26.34 21.23ZM26.28 27.76Q28.17 30.71 29.77 33.89L31.99 32.03Q30.10 29.09 27.93 26.38ZM32.51 40.02Q33.91 43.58 35.00 47.40L39.38 47.40Q37.62 42.31 35.26 37.71Z' fill='%23ff4d00' fill-rule='evenodd'%3E%3C/path%3E%3Cpath d='M9.95 16.21L19.68 8.05A0.40 0.40 0 0 1 20.24 8.09L28.97 18.51A0.40 0.40 0 0 1 28.92 19.07L19.20 27.23A0.40 0.40 0 0 1 18.64 27.18L9.90 16.77A0.40 0.40 0 0 1 9.95 16.21ZM3.02 18.14L4.92 16.54A1.49 1.49 0 0 1 7.02 16.73L18.18 30.03A1.49 1.49 0 0 1 17.99 32.12L16.09 33.72A1.49 1.49 0 0 1 14.00 33.53L2.84 20.23A1.49 1.49 0 0 1 3.02 18.14ZM20.88 3.15L22.78 1.56A1.49 1.49 0 0 1 24.88 1.74L36.04 15.04A1.49 1.49 0 0 1 35.85 17.14L33.95 18.73A1.49 1.49 0 0 1 31.86 18.55L20.70 5.25A1.49 1.49 0 0 1 20.88 3.15Z' fill='%23ffffff'%3E%3C/path%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body class="home">
+<header class="top">
+  <button class="brand" id="home" title="Start again"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21.78 25.06Q27.23 35.01 29.77 47.40L46.12 47.40Q39.38 31.67 26.34 21.23ZM26.28 27.76Q28.17 30.71 29.77 33.89L31.99 32.03Q30.10 29.09 27.93 26.38ZM32.51 40.02Q33.91 43.58 35.00 47.40L39.38 47.40Q37.62 42.31 35.26 37.71Z" fill="#ff4d00" fill-rule="evenodd"></path><path d="M9.95 16.21L19.68 8.05A0.40 0.40 0 0 1 20.24 8.09L28.97 18.51A0.40 0.40 0 0 1 28.92 19.07L19.20 27.23A0.40 0.40 0 0 1 18.64 27.18L9.90 16.77A0.40 0.40 0 0 1 9.95 16.21ZM3.02 18.14L4.92 16.54A1.49 1.49 0 0 1 7.02 16.73L18.18 30.03A1.49 1.49 0 0 1 17.99 32.12L16.09 33.72A1.49 1.49 0 0 1 14.00 33.53L2.84 20.23A1.49 1.49 0 0 1 3.02 18.14ZM20.88 3.15L22.78 1.56A1.49 1.49 0 0 1 24.88 1.74L36.04 15.04A1.49 1.49 0 0 1 35.85 17.14L33.95 18.73A1.49 1.49 0 0 1 31.86 18.55L20.70 5.25A1.49 1.49 0 0 1 20.88 3.15Z" fill="#ffffff"></path></svg>Locus 3D</button>
+  <div id="ws" role="group" aria-label="View" hidden><button data-ws="sim" title="Switch view: L">Simulation</button><button data-ws="law" title="Switch view: L">Legal</button></div>
+  <nav id="tabs" role="tablist" hidden><button data-ws="sim" data-tab="scene">Scene</button><button data-ws="sim" data-tab="body">Body</button><button data-ws="sim" data-tab="papers">Papers</button><button data-ws="law" data-tab="steps">Step by step</button><button data-ws="law" data-tab="law">Arguments</button><button data-ws="law" data-tab="claim">Claim</button><button data-ws="law" data-tab="cases">Similar cases</button><button data-ws="law" data-tab="record">Check record</button></nav>
+  <nav id="homenav" aria-label="On this page"><a href="#cases">Sample cases</a><a href="#how">How it works</a></nav>
+  <div class="case" id="casename"></div>
+  <form id="ask" role="search" hidden><input type="search" autocomplete="off" spellcheck="false" aria-label="Ask" placeholder="Ask about the crash"><div id="askbox" hidden></div></form>
+  <div class="acts" id="acts" hidden><button id="deep" aria-pressed="false" title="Show the calculations, the values and all the tools">Show workings</button><button id="brief" title="Opens a separate working brief for counsel, by link or as a file">Export brief</button><details id="more"><summary>More</summary><div><button id="shot">Save picture</button><button id="save">Save case file</button><button id="print">Print</button></div></details></div>
+</header>
+<main id="start">
+  <section class="hero" id="hero" aria-label="Sample accidents">
+    <div class="heropics" id="heropics" aria-hidden="true"></div>
+    <div class="herotext"><h1>Evidence-based, scientific rebuild of accident cases</h1><p>Understand your client’s accident in minutes. Open a sample case, see the accident in 3D, and find the law for each fact.</p>
+      <div class="cta"><button class="go" id="opensample">Open this case</button></div></div>
+    <div class="herotabs" id="herotabs" role="group" aria-label="Choose an accident"></div>
+  </section>
+  <section class="cases" id="cases"><h2>What the case file does not tell you at a glance</h2><p class="sub">Open a sample case and find the answer. This prototype has sample cases only. You cannot add papers here.</p><p class="err" id="err" role="alert"></p><div class="cards" id="samples"></div>
+    <details class="more"><summary>More sample cases, from US crash reports</summary><div id="moresamples"></div></details></section>
+  <section class="how" id="how"><h2>From the papers to the brief</h2><ol>
+    <li><img src="assets/home/step_papers.jpg" alt="" loading="lazy" width="640" height="420"><b>Read the papers</b><p>It reads each page, and keeps the page and line of every fact.</p></li>
+    <li><img src="assets/home/step_scene.jpg" alt="" loading="lazy" width="640" height="420"><b>See the accident</b><p>Damage, skid marks and distance thrown become speed, time and force.</p></li>
+    <li><img src="assets/home/step_body.jpg" alt="" loading="lazy" width="640" height="420"><b>Check the injuries</b><p>Each injury is put in its place on the body, to see if it fits the hit.</p></li>
+    <li><img src="assets/home/step_law.jpg" alt="" loading="lazy" width="640" height="420"><b>Link it to the law</b><p>Sections, Supreme Court rulings and points for both sides are in one place.</p></li></ol></section>
+  <section class="trust"><h2>You can check every fact</h2><div><p><b>The source is one click away</b>Each fact opens the page and line that it came from.</p><p><b>It says when it does not know</b>Then it names the paper or the expert that can settle it.</p><p><b>The advocate signs</b>The brief goes out only after a person goes through it.</p></div></section>
+  <footer class="foot"><p>Use this tool only to prepare a case. It does not give legal advice, a medical opinion or evidence. An expert must do a check of the model before you use it in a court.</p><p><a href="numbers.html">Crash and court numbers</a><a href="credits.html">Sources and methods</a></p></footer>
+</main>
+<main id="work" hidden>
+  <aside id="tree" aria-label="Case contents"></aside>
+  <section id="stage">
+    <button class="edge l" data-side="left" aria-expanded="true" aria-label="Hide the list" title="Hide the list"><svg viewBox="0 0 10 16"><path d="M7 3L3 8l4 5"/></svg></button><button class="edge r" data-side="right" aria-expanded="true" aria-label="Hide the details" title="Hide the details"><svg viewBox="0 0 10 16"><path d="M3 3l4 5-4 5"/></svg></button>
+    <div class="view" id="v-scene"><div class="bar" id="scenebar"></div><div class="host" id="scenehost"></div><div class="split" hidden><i></i><span class="party-A"></span><span class="party-B"></span></div><div class="legend" id="heatkey" hidden></div><details id="lawnow" hidden></details></div>
+    <div class="view" id="v-body" hidden><div class="bar" id="bodybar"></div><div class="host" id="bodyhost"></div><details class="legend key" id="aiskey"></details></div>
+    <div class="view doc" id="v-law" hidden></div>
+    <div class="view doc" id="v-claim" hidden></div>
+    <div class="view doc" id="v-cases" hidden></div>
+    <div class="view doc" id="v-record" hidden></div>
+    <div class="view" id="v-map" hidden><div class="host" id="maphost"></div></div>
+    <div class="view papers" id="v-papers" hidden></div>
+  </section>
+  <aside id="side" aria-label="Details"></aside>
+  <section id="time" aria-label="Timeline"></section>
+</main>
+<div id="busy" hidden><div><b></b><ol></ol></div></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

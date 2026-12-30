@@ -1,0 +1,10 @@
+// Opens a brief from its link. The link carries the case; the law texts come from this site.
+import { CSS, FONT, asFile, render, unpack, wire } from './briefpage.js';
+import { wording } from './law.js';
+const say = t => { document.body.innerHTML = '<p style="font:16px Inter,Arial,sans-serif;padding:30px;max-width:60ch"></p>'; document.body.firstChild.textContent = t; };
+try {
+  const z = location.hash.match(/^#b=([\w-]+)/)?.[1] || sessionStorage.getItem('brief-link'); if (!z) throw 0; sessionStorage.setItem('brief-link', z); const b = await unpack(z), all = Object.fromEntries((await (await fetch('assets/law.json')).json()).sections.map(x => [x.id, x]));
+  for (const l of b.law) { const x = all[l.id]; if (!x) continue; const w = wording(x, b.on || null); Object.assign(l, { q: w.quote.join(' ... '), u: w.url, s: w.source, note: [w.say, x.note].filter(Boolean).join(' ') }); }
+  const st = document.createElement('style'); st.textContent = FONT('assets/inter.woff') + CSS; document.head.append(st); document.title = b.title + ': working brief'; document.body.innerHTML = render(b); const flash = (x, t) => { const o = x.textContent; x.textContent = t; setTimeout(() => { x.textContent = o; }, 1800); }, link = `${location.origin}${location.pathname}#b=${z}`;
+  wire(document, b, { link: x => navigator.clipboard.writeText(link).then(() => flash(x, 'Copied'), () => flash(x, 'Could not copy')), file: async () => { const code = await (await fetch('js/briefpage.js')).text(), f = new Uint8Array(await (await fetch('assets/inter.woff')).arrayBuffer()); let s = ''; for (let i = 0; i < f.length; i += 8192) s += String.fromCharCode(...f.subarray(i, i + 8192)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([asFile(b, code, `data:font/woff;base64,${btoa(s)}`)], { type: 'text/html' })); a.download = `${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-brief.html`; a.click(); } });
+} catch { say('This link is empty or got cut on the way. Please ask for the brief as a file.'); }
