@@ -1,59 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-motion="always">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ysRZfogXlxawiIWfKBuUvk70uo71lbSjpW3k4AQhWl8=' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Locus 3D</title>
-<meta name="description" content="Reads FIR, post-mortem and crash investigation papers and builds a labelled 3D recreation, with the source of every fact.">
+<meta name="description" content="Rebuilds a road accident in 3D from the case papers, answers the main question, and links each fact to Indian law.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 58 58' fill='none'%3E%3Crect x='-5' y='-5' width='58' height='58' rx='12' fill='%2317212b'/%3E%3Cpath d='M21.78 25.06Q27.23 35.01 29.77 47.40L46.12 47.40Q39.38 31.67 26.34 21.23ZM26.28 27.76Q28.17 30.71 29.77 33.89L31.99 32.03Q30.10 29.09 27.93 26.38ZM32.51 40.02Q33.91 43.58 35.00 47.40L39.38 47.40Q37.62 42.31 35.26 37.71Z' fill='%23ff4d00' fill-rule='evenodd'%3E%3C/path%3E%3Cpath d='M9.95 16.21L19.68 8.05A0.40 0.40 0 0 1 20.24 8.09L28.97 18.51A0.40 0.40 0 0 1 28.92 19.07L19.20 27.23A0.40 0.40 0 0 1 18.64 27.18L9.90 16.77A0.40 0.40 0 0 1 9.95 16.21ZM3.02 18.14L4.92 16.54A1.49 1.49 0 0 1 7.02 16.73L18.18 30.03A1.49 1.49 0 0 1 17.99 32.12L16.09 33.72A1.49 1.49 0 0 1 14.00 33.53L2.84 20.23A1.49 1.49 0 0 1 3.02 18.14ZM20.88 3.15L22.78 1.56A1.49 1.49 0 0 1 24.88 1.74L36.04 15.04A1.49 1.49 0 0 1 35.85 17.14L33.95 18.73A1.49 1.49 0 0 1 31.86 18.55L20.70 5.25A1.49 1.49 0 0 1 20.88 3.15Z' fill='%23ffffff'%3E%3C/path%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css">
+<link rel="preload" as="font" type="font/woff2" href="fonts/Geist-Variable.woff2" crossorigin><link rel="preload" as="image" href="assets/home/hero-2080.webp" imagesrcset="assets/home/hero-1280.webp 1280w, assets/home/hero-2080.webp 2080w, assets/home/hero-3840.webp 3840w" imagesizes="(max-width: 760px) 92vw, (max-width: 1088px) 94vw, 1040px" fetchpriority="high"><link rel="modulepreload" href="js/cases.js"><link rel="stylesheet" href="night.css"><link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
-<body class="home">
-<header class="top">
-  <button class="brand" id="home" title="Start again"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21.78 25.06Q27.23 35.01 29.77 47.40L46.12 47.40Q39.38 31.67 26.34 21.23ZM26.28 27.76Q28.17 30.71 29.77 33.89L31.99 32.03Q30.10 29.09 27.93 26.38ZM32.51 40.02Q33.91 43.58 35.00 47.40L39.38 47.40Q37.62 42.31 35.26 37.71Z" fill="#ff4d00" fill-rule="evenodd"></path><path d="M9.95 16.21L19.68 8.05A0.40 0.40 0 0 1 20.24 8.09L28.97 18.51A0.40 0.40 0 0 1 28.92 19.07L19.20 27.23A0.40 0.40 0 0 1 18.64 27.18L9.90 16.77A0.40 0.40 0 0 1 9.95 16.21ZM3.02 18.14L4.92 16.54A1.49 1.49 0 0 1 7.02 16.73L18.18 30.03A1.49 1.49 0 0 1 17.99 32.12L16.09 33.72A1.49 1.49 0 0 1 14.00 33.53L2.84 20.23A1.49 1.49 0 0 1 3.02 18.14ZM20.88 3.15L22.78 1.56A1.49 1.49 0 0 1 24.88 1.74L36.04 15.04A1.49 1.49 0 0 1 35.85 17.14L33.95 18.73A1.49 1.49 0 0 1 31.86 18.55L20.70 5.25A1.49 1.49 0 0 1 20.88 3.15Z" fill="#ffffff"></path></svg>Locus 3D</button>
-  <div id="ws" role="group" aria-label="View" hidden><button data-ws="sim" title="Switch view: L">Simulation</button><button data-ws="law" title="Switch view: L">Legal</button></div>
-  <nav id="tabs" role="tablist" hidden><button data-ws="sim" data-tab="scene">Scene</button><button data-ws="sim" data-tab="body">Body</button><button data-ws="sim" data-tab="papers">Papers</button><button data-ws="law" data-tab="steps">Step by step</button><button data-ws="law" data-tab="law">Arguments</button><button data-ws="law" data-tab="claim">Claim</button><button data-ws="law" data-tab="cases">Similar cases</button><button data-ws="law" data-tab="record">Check record</button></nav>
-  <nav id="homenav" aria-label="On this page"><a href="#cases">Sample cases</a><a href="#how">How it works</a></nav>
-  <div class="case" id="casename"></div>
-  <form id="ask" role="search" hidden><input type="search" autocomplete="off" spellcheck="false" aria-label="Ask" placeholder="Ask about the crash"><div id="askbox" hidden></div></form>
-  <div class="acts" id="acts" hidden><button id="deep" aria-pressed="false" title="Show the calculations, the values and all the tools">Show workings</button><button id="brief" title="Opens a separate working brief for counsel, by link or as a file">Export brief</button><details id="more"><summary>More</summary><div><button id="shot">Save picture</button><button id="save">Save case file</button><button id="print">Print</button></div></details></div>
+<body class="n-page">
+<header class="n-bar">
+  <a class="n-logo" href="./" id="home"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21.78 25.06Q27.23 35.01 29.77 47.40L46.12 47.40Q39.38 31.67 26.34 21.23ZM26.28 27.76Q28.17 30.71 29.77 33.89L31.99 32.03Q30.10 29.09 27.93 26.38ZM32.51 40.02Q33.91 43.58 35.00 47.40L39.38 47.40Q37.62 42.31 35.26 37.71Z" fill="#ff4d00" fill-rule="evenodd"></path><path d="M9.95 16.21L19.68 8.05A0.40 0.40 0 0 1 20.24 8.09L28.97 18.51A0.40 0.40 0 0 1 28.92 19.07L19.20 27.23A0.40 0.40 0 0 1 18.64 27.18L9.90 16.77A0.40 0.40 0 0 1 9.95 16.21ZM3.02 18.14L4.92 16.54A1.49 1.49 0 0 1 7.02 16.73L18.18 30.03A1.49 1.49 0 0 1 17.99 32.12L16.09 33.72A1.49 1.49 0 0 1 14.00 33.53L2.84 20.23A1.49 1.49 0 0 1 3.02 18.14ZM20.88 3.15L22.78 1.56A1.49 1.49 0 0 1 24.88 1.74L36.04 15.04A1.49 1.49 0 0 1 35.85 17.14L33.95 18.73A1.49 1.49 0 0 1 31.86 18.55L20.70 5.25A1.49 1.49 0 0 1 20.88 3.15Z" fill="#ffffff"></path></svg><span>Locus 3D</span></a>
+  <div id="mode" role="group" aria-label="Mode" hidden><button data-mode="sim">Simulation</button><button data-mode="law">Legal</button></div><nav id="tabs" role="tablist" aria-label="Case" hidden></nav>
+  <nav class="n-links" id="homenav" aria-label="Page"><a href="#cases">Cases</a><a href="numbers.html">Numbers</a><a href="credits.html">Sources and Methods</a><a href="demo.html">Demo</a></nav>
+  <div class="n-bar__end"><a class="tlink" id="all" href="#cases" hidden>All Cases</a><button class="n-btn" id="brief" hidden>Open the Brief</button><a class="n-btn" id="cta" href="founders.html">Get in Touch</a></div>
 </header>
+
 <main id="start">
-  <section class="hero" id="hero" aria-label="Sample accidents">
-    <div class="heropics" id="heropics" aria-hidden="true"></div>
-    <div class="herotext"><h1>Evidence-based, scientific rebuild of accident cases</h1><p>Understand your client’s accident in minutes. Open a sample case, see the accident in 3D, and find the law for each fact.</p>
-      <div class="cta"><button class="go" id="opensample">Open this case</button></div></div>
-    <div class="herotabs" id="herotabs" role="group" aria-label="Choose an accident"></div>
-  </section>
-  <section class="cases" id="cases"><h2>What the case file does not tell you at a glance</h2><p class="sub">Open a sample case and find the answer. This prototype has sample cases only. You cannot add papers here.</p><p class="err" id="err" role="alert"></p><div class="cards" id="samples"></div>
-    <details class="more"><summary>More sample cases, from US crash reports</summary><div id="moresamples"></div></details></section>
-  <section class="how" id="how"><h2>From the papers to the brief</h2><ol>
-    <li><img src="assets/home/step_papers.jpg" alt="" loading="lazy" width="640" height="420"><b>Read the papers</b><p>It reads each page, and keeps the page and line of every fact.</p></li>
-    <li><img src="assets/home/step_scene.jpg" alt="" loading="lazy" width="640" height="420"><b>See the accident</b><p>Damage, skid marks and distance thrown become speed, time and force.</p></li>
-    <li><img src="assets/home/step_body.jpg" alt="" loading="lazy" width="640" height="420"><b>Check the injuries</b><p>Each injury is put in its place on the body, to see if it fits the hit.</p></li>
-    <li><img src="assets/home/step_law.jpg" alt="" loading="lazy" width="640" height="420"><b>Link it to the law</b><p>Sections, Supreme Court rulings and points for both sides are in one place.</p></li></ol></section>
-  <section class="trust"><h2>You can check every fact</h2><div><p><b>The source is one click away</b>Each fact opens the page and line that it came from.</p><p><b>It says when it does not know</b>Then it names the paper or the expert that can settle it.</p><p><b>The advocate signs</b>The brief goes out only after a person goes through it.</p></div></section>
-  <footer class="foot"><p>Use this tool only to prepare a case. It does not give legal advice, a medical opinion or evidence. An expert must do a check of the model before you use it in a court.</p><p><a href="numbers.html">Crash and court numbers</a><a href="credits.html">Sources and methods</a></p></footer>
+  <section class="n-hero front"><div class="front__say"><h1>Evidence-Based, Scientific Rebuild of Accident Cases</h1><div><p>Locus 3D reads the police and medical papers of a road accident, rebuilds the accident in 3D, and shows the law for each fact. It is made for advocates in India.</p><div class="two-btn"><a class="n-btn" href="#cases">Open a Case</a><a class="tlink" href="demo.html">Watch the Demo</a></div></div></div>
+    <figure class="scene"><img src="assets/home/hero-2080.webp" srcset="assets/home/hero-1280.webp 1280w, assets/home/hero-2080.webp 2080w, assets/home/hero-3840.webp 3840w" sizes="(max-width: 760px) 92vw, (max-width: 1088px) 94vw, 1040px" width="3840" height="1760" fetchpriority="high" alt="Case 1 in 3D, half a second before the impact: a car on the wrong side of the road, and a motorcycle with two riders"><figcaption>Case 1, a real police file, half a second before the impact. One square of the grid is 1 m.</figcaption></figure></section>
+  <section class="n-section"><div class="n-head"><h2>The Problem: 1,84,769 People Died on Indian Roads in 2025</h2><p>That is 506 people each day. At the end of 2024, 8,23,478 cases of death by negligence on the road waited for a trial.</p></div><div class="india"><div class="map"><img src="assets/home/india.webp" alt="Map of India. Each dot is brighter where the State had more road deaths in 2025" width="794" height="900" loading="lazy"><span class="l" style="left:42.3%;top:36.2%"><b>27,205</b>Uttar Pradesh</span><span class="l" style="left:35.2%;top:86.4%"><b>18,503</b>Tamil Nadu</span><span class="r" style="left:27.5%;top:60.3%"><b>16,030</b>Maharashtra</span><span class="r" style="left:27.6%;top:75.0%"><b>12,343</b>Karnataka</span><span class="l" style="left:35.0%;top:47.3%"><b>15,976</b>Madhya Pradesh</span></div>
+    <div class="count"><dl><div><dt>Accidents in 2025</dt><dd>5,03,945</dd></div><div><dt>Deaths in 2025</dt><dd>1,84,769</dd></div><div><dt>Deaths on Two-Wheelers</dt><dd>88,070</dd></div><div><dt>Deaths on Foot</dt><dd>37,681</dd></div><div><dt>Deaths, Hit From Behind</dt><dd>44,114</dd></div><div><dt>Deaths With No Helmet</dt><dd>59,161</dd></div><div><dt>Cases Waiting for a Trial, End of 2024</dt><dd>8,23,478</dd></div></dl><p class="fine">Brighter dots are States with more deaths. Road ministry of India, 2025, and National Crime Records Bureau, 2024. <a href="numbers.html">All Numbers on India, and Their Sources</a></p></div></div></section>
+  <section class="n-section" id="how"><div class="n-head"><h2>What It Does, in Four Steps</h2><p>From the papers of a case to the points an advocate can use. The pictures are from Case 1.</p></div><div class="shots">
+    <figure><img src="shots/papers.webp" alt="A page of the case papers" loading="lazy" width="520" height="520"><figcaption><h3>Reads the Papers</h3><p>It takes the facts from the police and medical papers. Each fact opens the page it came from.</p></figcaption></figure>
+    <figure><img src="shots/crash.webp" alt="The accident in 3D beside its answer" loading="lazy" width="520" height="520"><figcaption><h3>Rebuilds the Accident</h3><p>Distances, marks and damage become speeds and movement, with their range.</p></figcaption></figure>
+    <figure><img src="shots/injuries.webp" alt="The injuries on the body" loading="lazy" width="520" height="520"><figcaption><h3>Places Each Injury</h3><p>Each injury in the medical papers goes to its place on the body.</p></figcaption></figure>
+    <figure><img src="shots/law.webp" alt="The sections of law, with what the papers show for each" loading="lazy" width="520" height="520"><figcaption><h3>Finds the Law</h3><p>Each section stands beside the facts that support it.</p></figcaption></figure></div></section>
+  <section class="n-section" id="cases"><div class="n-head"><h2>Six Cases to Open</h2><p>Each case has one main question, answered from its papers. Case 1 is a real police file with every name removed. Cases 2 to 6 are built from the facts of real Indian cases.</p></div><p class="err" id="err" role="alert"></p><div class="grid">
+    <a class="case" href="?case=1" data-case="1"><span class="im"><video poster="assets/home/real.webp" data-src="assets/home/real.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 1. Car and Motorcycle, Head-On</h3><p>Which side of the road was it on? <b>The motorcycle's side.</b></p></a>
+    <a class="case" href="?case=2" data-case="2"><span class="im"><video poster="assets/home/footpath.webp" data-src="assets/home/footpath.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 2. Car on a Footpath</h3><p>Did the brakes work? <b>Yes.</b></p></a>
+    <a class="case" href="?case=3" data-case="3"><span class="im"><video poster="assets/home/check.webp" data-src="assets/home/check.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 3. Car at a Police Check</h3><p>How fast was the car? <b>45 to 89 km/h.</b></p></a>
+    <a class="case" href="?case=4" data-case="4"><span class="im"><video poster="assets/home/bridge.webp" data-src="assets/home/bridge.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 4. SUV Into a Bridge Wall</h3><p>What speed makes this damage? <b>89 km/h.</b></p></a>
+    <a class="case" href="?case=5" data-case="5"><span class="im"><video poster="assets/home/signal.webp" data-src="assets/home/signal.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 5. Two Cars at a Signal</h3><p>Who had the green light? <b>Not settled.</b></p></a>
+    <a class="case" href="?case=6" data-case="6"><span class="im"><video poster="assets/home/scooter.webp" data-src="assets/home/scooter.mp4" muted loop playsinline preload="none" width="480" height="300" aria-hidden="true"></video></span><h3>Case 6. Car and Scooter From Behind</h3><p>Was there time to stop? <b>Not settled.</b></p></a></div></section>
+  <section class="n-section spec"><div class="n-head"><h2>What the Results Rest On</h2><p>The engine, the data and the law behind each answer.</p></div><table><tbody>
+    <tr><th scope="row">Physics</th><td>Our own engine works out the speeds and the hit. <a href="https://developer.nvidia.com/newton-physics" target="_blank" rel="noreferrer">Newton</a>, the open physics engine started by NVIDIA, Google DeepMind and Disney Research, works out how people fall, on the full body model of <a href="https://opensim.stanford.edu/" target="_blank" rel="noreferrer">OpenSim</a>. The falls are checked against published tests.</td></tr>
+    <tr><th scope="row">India</th><td>Deaths, places, causes and court cases come from the road ministry, the crime records bureau and the courts of India. All the law is Indian law.</td></tr><tr><th scope="row">Crash Data</th><td>Built on over 1 lakh real accidents, all in public records: 2,51,737 in Great Britain, the Netherlands and Australia, and the crash recorders of 3,301 people in the United States.</td></tr>
+    <tr><th scope="row">Biology</th><td>Each injury in the medical papers goes to its place on a body of 18 joints and full anatomy.</td></tr>
+    <tr><th scope="row">Law</th><td>Bharatiya Nyaya Sanhita, 2023, and Motor Vehicles Act, 1988, with their changes up to 2026. The text of each section opens beside the fact.</td></tr>
+    <tr><th scope="row">Languages</th><td>Case 1 comes from a file in Kannada. Next: Tamil, Punjabi, Hindi, Telugu, Malayalam, Marathi, Bengali, Gujarati, Odia, Assamese and Urdu.</td></tr>
+  </tbody></table></section>
+  <footer class="n-foot"><div><p>Use this only to prepare a case. It is not legal advice, a medical opinion or evidence. An expert must check the model before it goes to a court.</p><nav class="n-links"><a href="numbers.html">Crash and Court Numbers</a><a href="credits.html">Sources and Methods</a><a href="demo.html">Demo</a><a href="founders.html">Founders</a></nav></div></footer>
 </main>
-<main id="work" hidden>
-  <aside id="tree" aria-label="Case contents"></aside>
-  <section id="stage">
-    <button class="edge l" data-side="left" aria-expanded="true" aria-label="Hide the list" title="Hide the list"><svg viewBox="0 0 10 16"><path d="M7 3L3 8l4 5"/></svg></button><button class="edge r" data-side="right" aria-expanded="true" aria-label="Hide the details" title="Hide the details"><svg viewBox="0 0 10 16"><path d="M3 3l4 5-4 5"/></svg></button>
-    <div class="view" id="v-scene"><div class="bar" id="scenebar"></div><div class="host" id="scenehost"></div><div class="split" hidden><i></i><span class="party-A"></span><span class="party-B"></span></div><div class="legend" id="heatkey" hidden></div><details id="lawnow" hidden></details></div>
-    <div class="view" id="v-body" hidden><div class="bar" id="bodybar"></div><div class="host" id="bodyhost"></div><details class="legend key" id="aiskey"></details></div>
-    <div class="view doc" id="v-law" hidden></div>
-    <div class="view doc" id="v-claim" hidden></div>
-    <div class="view doc" id="v-cases" hidden></div>
-    <div class="view doc" id="v-record" hidden></div>
-    <div class="view" id="v-map" hidden><div class="host" id="maphost"></div></div>
-    <div class="view papers" id="v-papers" hidden></div>
-  </section>
-  <aside id="side" aria-label="Details"></aside>
-  <section id="time" aria-label="Timeline"></section>
+
+<main id="case" hidden>
+  <section id="stage"><div id="scene" class="host"></div><div id="body" class="host" hidden></div><div id="views" class="seg" role="group" aria-label="View"></div><div id="tags" aria-hidden="true"></div><p id="roam">Drag to look round, scroll to move in, arrow keys to walk.</p><dl id="read" aria-label="Readout"></dl>
+    <div id="play"><button id="pp" class="n-btn n-btn--plain" aria-label="Play">Play</button><div class="track"><input id="t" type="range" step="0.01" aria-label="Time"><div id="ticks"></div></div></div></section>
+  <section id="panel" tabindex="-1" aria-live="polite"></section>
+  <section id="wide" hidden></section>
 </main>
-<div id="busy" hidden><div><b></b><ol></ol></div></div>
-<script type="module" src="js/app.js"></script>
+<div id="busy" hidden role="status"><div class="load"><svg viewBox="0 0 120 34" aria-hidden="true"><path class="road" d="M2 30H118"/><path class="run" d="M2 30H118"/><g class="car"><path d="M4 22h3l4-7h13l6 7h4a2 2 0 0 1 2 2v4H2v-4a2 2 0 0 1 2-2z"/><circle cx="10" cy="29" r="3.2"/><circle cx="28" cy="29" r="3.2"/></g></svg><b id="busyline"></b><ol id="steps"><li>Reading the Papers</li><li>Working Out the Speeds</li><li>Finding the Law</li><li>Drawing the Scene</li></ol></div></div>
+<script type="module" src="js/home.js"></script>
 </body>
 </html>

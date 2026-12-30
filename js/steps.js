@@ -56,7 +56,8 @@ export function stepsFor(k, r, law, over = {}) {
     if (!s.tests.length) steps.pop(); }
 
   // the moment the danger could first be seen, and who had to react to it
-  const turnB = r.type === 'turn' ? V.find(v => v.turn)?.id : null, signV = r.type === 'cross' ? (f.stopSign || f.redLight)?.about : null, X = turnB ? oth(turnB) : signV ? oth(signV) : r.type === 'pedestrian' ? motor[0]?.id : null, Y = turnB || signV || (r.type === 'pedestrian' ? ped?.id : null);
+  const turnB = r.type === 'turn' ? V.find(v => v.turn)?.id : null, signV = r.type === 'cross' ? (f.stopSign || f.redLight)?.about : null, X = turnB ? oth(turnB) : signV ? oth(signV) : r.type === 'pedestrian' && !k.later?.still && !k.flags.lying ? motor[0]?.id : null, Y =          // a person who stood or slept there did not step into the way, so there is no such moment
+     turnB || signV || (r.type === 'pedestrian' ? ped?.id : null);
   const inRoad = q => { const rd = q.road; if (r.type === 'pedestrian') { const n = leftv(rd.axis), p = q.pose(Y, 0), h = dirv(p.h), s0 = (p.x - rd.origin[0]) * n[0] + (p.y - rd.origin[1]) * n[1], way = Math.sign(h[0] * n[0] + h[1] * n[1]) || 1; return s0 * way + rd.half; } const d = dirv(q.hi[Y]), p = q.pose(Y, 0), own = Math.abs(Math.sin(rad(q.hi[Y] - rd.axis))) < .5; return p.x * d[0] + p.y * d[1] - rd.origin[0] * d[0] - rd.origin[1] * d[1] + q.bodies[Y].l / 2 + (own ? rd.lane : rd.half); };
   const onset = (q, e) => turnB ? evOf(q, /starts to turn/) ?? null : when(q, Y, Math.max(.5, inRoad(q) + (e || 0))), extra = signV ? [0, 2.5, 5] : [0], tOn = X ? onset(r, extra[Math.floor(extra.length / 2)]) : null, seenAs = turnB ? 'the turn began' : signV ? `${nm(Y)} passed the ${f.stopSign ? 'stop' : 'signal'} line` : 'the pedestrian was on the road';
 
