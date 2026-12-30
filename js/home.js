@@ -6,7 +6,7 @@ async function go(c, tab, push = true) { if (push) history.pushState({}, '', `?c
 if (WEAK) document.body.classList.add('weak');
 // the steps of the loading panel: n steps are done
 export function step(n) { const L = [...$('#steps').children]; L.forEach((e, i) => { e.className = i < n ? 'ok' : i === n ? 'now' : ''; }); $('#busy').style.setProperty('--p', Math.max(.05, n / L.length)); return new Promise(r => { const t = setTimeout(r, 60); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }, 0)); }); }
-const route = () => { const q = new URLSearchParams(location.search), c = at(q.get('case')), t = q.get('view'); if (c) go(c, ['crash', 'injuries', 'law', 'papers', 'sections', 'sides', 'claim', 'rulings'].includes(t) ? t : 'crash', false); else home(); };
+const route = () => { const q = new URLSearchParams(location.search), c = at(q.get('case')), t = q.get('view'); if (c) go(c, ['crash', 'story', 'injuries', 'law', 'papers', 'sections', 'sides', 'claim', 'rulings'].includes(t) ? t : 'crash', false); else home(); };
 document.querySelectorAll('.case').forEach(a => { const c = at(a.dataset.case); a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(c); }; a.addEventListener('pointerenter', () => { if (!WEAK && !navigator.connection?.saveData) engine().catch(() => { }); }, { once: true }); });
 // each small loop is fetched and played only while it is on the screen
 { const see = new IntersectionObserver(L => L.forEach(({ target: v, isIntersecting: on }) => { if (on && !still()) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => { }); } else v.pause(); }), { rootMargin: '60px' }); document.querySelectorAll('.case video').forEach(v => { v.muted = true; see.observe(v); }); }
